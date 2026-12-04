@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Select validated hardware-aware package variants at WebUI install/update/reinstall time. Unknown hardware or malformed optional metadata retains the universal bundle; installation errors do not switch to another variant mid-download.
+
 - Add optional hardware-aware package variants to the Plugin Hub publishing contract, preserving the existing universal catalog payload and plugin identity.
 - Validate variant metadata and all release ZIPs against tagged payloads; retain a verified universal fallback when optional alternatives are invalid.
 - Provide a shared author-side packer, AI packaging guidance and regression coverage. Existing native and browser installers remain unchanged.
