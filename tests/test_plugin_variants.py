@@ -6,6 +6,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 from pathlib import Path
 
@@ -218,6 +219,30 @@ class HardwarePackageTests(unittest.TestCase):
         del c.downloads[RAW + ROOT + "/app.bin"]
         with self.assertRaises(catalog.CatalogError):
             c.entry()
+
+    def test_device_json_recursion_error_rejects_optional_variant_only(self):
+        c = VariantClient()
+        depth = sys.getrecursionlimit() + 100
+        nested = b'{"nested":' + b"[" * depth + b"0" + b"]" * depth + b"}"
+        c.full["device.json"] = nested
+        c.update_alt()
+        # JSON decoder nesting limits differ across Python versions.
+        loads = json.loads
+
+        def decode(data, *args, **kwargs):
+            if data == nested:
+                raise RecursionError("JSON nesting limit exceeded")
+            return loads(data, *args, **kwargs)
+
+        with patch.object(catalog.json, "loads", side_effect=decode):
+            entry = c.entry()
+        self.assertNotIn("variants", entry)
+        self.assertEqual(entry["base"], RAW + ROOT + "/")
+        self.assertEqual(entry["files"], FILES)
+        # Ordinary shallow device manifests remain accepted.
+        c.full["device.json"] = b'{"version":"1.2.0","nested":[0]}'
+        c.update_alt()
+        self.assertEqual(len(c.entry()["variants"]), 1)
 
     def test_bad_universal_zip_disables_variants(self):
         c = VariantClient()

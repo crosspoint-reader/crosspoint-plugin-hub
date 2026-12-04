@@ -1245,7 +1245,7 @@ def validate_variant_device(payloads: dict[str, bytes], version: str) -> None:
     if "device.json" in payloads:
         try:
             device = json.loads(payloads["device.json"])
-        except (ValueError, UnicodeError) as exc:
+        except (ValueError, UnicodeError, RecursionError) as exc:
             raise CatalogError("variant device.json must be valid JSON") from exc
         if not isinstance(device, dict) or ("version" in device and device["version"] != version):
             raise CatalogError("variant device.json version must match the release")
