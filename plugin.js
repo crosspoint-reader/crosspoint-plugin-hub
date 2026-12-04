@@ -199,6 +199,60 @@ CrossPoint.registerPlugin(async (container, api) => {
     return true;
   }
 
+  // Variant requirements are mandatory and independent of browse recommendations.
+  // Only the exact tagged sibling of the universal payload is accepted.
+  function selectPackage(plugin, firmware) {
+    const variants = plugin.variants;
+    if (!Array.isArray(variants) || !variants.length || variants.length > 4) return plugin;
+    if (!compatibleWithFirmware(plugin, firmware)) return plugin;
+    const idPattern = /^[a-z][a-z0-9-]{0,31}$/;
+    const validTokens = (value, pattern) => Array.isArray(value) && value.length > 0 &&
+      value.length <= 20 && value.every(v => typeof v === 'string' && pattern.test(v)) &&
+      new Set(value).size === value.length;
+    const files = plugin.files;
+    if (!Array.isArray(files) || !files.length || files.length > 64 ||
+        !files.every(f => typeof f === 'string') || new Set(files).size !== files.length ||
+        typeof plugin.name !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(plugin.name) ||
+        typeof plugin.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(plugin.version) ||
+        typeof plugin.repository !== 'string' || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(plugin.repository) ||
+        typeof plugin.release !== 'string' ||
+        ![plugin.version, 'v' + plugin.version, 'V' + plugin.version].includes(plugin.release)) return plugin;
+    if (plugin.repository.split('/').some(part => part === '.' || part === '..')) return plugin;
+    const prefix = 'https://raw.githubusercontent.com/' + plugin.repository + '/' + plugin.release + '/';
+    const root = plugin.name + '.crosspoint-plugin/';
+    if (plugin.base !== prefix + root) return plugin;
+    const ids = new Set(), priorities = new Set();
+    let chosen = null;
+    const caps = typeof firmware?.pluginCapabilities === 'string'
+      ? new Set(firmware.pluginCapabilities.split(',').map(v => v.trim())) : new Set();
+    for (const v of variants) {
+      if (!v || typeof v !== 'object' || Array.isArray(v) ||
+          Object.keys(v).some(k => !['id','asset','priority','min_psram_mb','devices','requires','base','files','bytes','sha256'].includes(k)) ||
+          typeof v.id !== 'string' || !idPattern.test(v.id) || v.id === 'universal' || ids.has(v.id) ||
+          !Number.isInteger(v.priority) || v.priority < 1 || v.priority > 100 || priorities.has(v.priority) ||
+          v.asset !== plugin.name + '-' + v.id + '-' + plugin.version + '.crosspoint-plugin.zip' ||
+          v.base !== prefix + 'variants/' + v.id + '/' + root ||
+          !Number.isInteger(v.bytes) || v.bytes < 1 || v.bytes > 16 * 1024 * 1024 ||
+          typeof v.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(v.sha256) ||
+          !Array.isArray(v.files) || v.files.length !== files.length ||
+          new Set(v.files).size !== files.length || !v.files.every(f => files.includes(f))) return plugin;
+      const memory = Object.prototype.hasOwnProperty.call(v, 'min_psram_mb');
+      const models = Object.prototype.hasOwnProperty.call(v, 'devices');
+      const requires = Object.prototype.hasOwnProperty.call(v, 'requires');
+      if ((!memory && !models && !requires) ||
+          (memory && (!Number.isInteger(v.min_psram_mb) || v.min_psram_mb < 1 || v.min_psram_mb > 64)) ||
+          (models && !validTokens(v.devices, /^[a-z][a-z0-9_-]{0,31}$/)) ||
+          (requires && !validTokens(v.requires, /^[a-z][a-z0-9._-]{0,63}$/))) return plugin;
+      ids.add(v.id); priorities.add(v.priority);
+      if (memory && (!Number.isSafeInteger(firmware?.psramBytes) ||
+          firmware.psramBytes < v.min_psram_mb * 1024 * 1024)) continue;
+      if (models && !v.devices.includes(firmware?.deviceModel)) continue;
+      if (requires && !v.requires.every(cap => caps.has(cap))) continue;
+      if (!chosen || v.priority > chosen.priority) chosen = v;
+    }
+    return chosen ? {...plugin, base: chosen.base, files: chosen.files} : plugin;
+  }
+
   // Discovery advisory: if firmware does not advertise hardware details,
   // preserve legacy behavior. Never consult this during installation.
   function hardwareFromStatus(info) {
@@ -801,7 +855,13 @@ CrossPoint.registerPlugin(async (container, api) => {
       status(verb + ' ' + (plugin.title || plugin.name) + '…');
 
       try {
-        await installPlugin(plugin, (done, total) => {
+        let selected = plugin;
+        if (Object.prototype.hasOwnProperty.call(plugin, 'variants')) {
+          const currentFirmware = await firmwareStatus();
+          if (!compatibleWithFirmware(plugin, currentFirmware)) throw new Error('incompatible with this firmware');
+          selected = selectPackage(plugin, currentFirmware);
+        }
+        await installPlugin(selected, (done, total) => {
           install.textContent = verb + '… ' + done + '/' + total;
         }, installedState ? installedState.dir : null);
         status(

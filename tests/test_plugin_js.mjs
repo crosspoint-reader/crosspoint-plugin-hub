@@ -1259,3 +1259,39 @@ test('unexpected refresh failure clears loading state', async () => {
   assert.equal(list.style.opacity, '');
   assert.match(document.elements['ph-status'].textContent, /Error loading.*DOM unavailable/);
 });
+
+test('variant-aware WebUI selects the highest eligible tagged payload at installation', async () => {
+  const name = 'example', version = '1.2.0', release = 'v1.2.0';
+  const repository = 'owner/example.crosspoint-plugin';
+  const prefix = 'https://raw.githubusercontent.com/' + repository + '/' + release + '/';
+  const files = ['manifest.json', 'app.bin', 'plugin.js'];
+  const base = prefix + name + '.crosspoint-plugin/';
+  const variant = (id, priority, min_psram_mb) => ({
+    id, priority, min_psram_mb, asset: name + '-' + id + '-' + version + '.crosspoint-plugin.zip',
+    base: prefix + 'variants/' + id + '/' + name + '.crosspoint-plugin/',
+    files, bytes: 1000, sha256: 'a'.repeat(64),
+  });
+  const full = {...variant('full', 100, 2), requires: ['feature.v1']};
+  const middle = variant('medium', 50, 1);
+  const cases = [
+    [{deviceModel:'x4', psramBytes:0}, [middle,full], base],
+    [{deviceModel:'picco', psramBytes:8*1024*1024, pluginCapabilities:'feature.v1'}, [middle,full], full.base],
+    [{deviceModel:'picco', psramBytes:8*1024*1024}, [full,middle], middle.base],
+    [null, [full,middle], base],
+    [{psramBytes:8*1024*1024,pluginCapabilities:'feature.v1'}, [middle,{...full,devices:['picco']}], middle.base],
+    [{psramBytes:8*1024*1024,pluginCapabilities:'feature.v1'}, [middle,{...full,min_psram_mb:'2'}], base],
+    [{psramBytes:8*1024*1024,pluginCapabilities:'feature.v1'}, [middle,{...full,base:'https://evil.test/'}], base],
+    [{psramBytes:8*1024*1024,pluginCapabilities:'feature.v1'}, [middle,{...full,files:['manifest.json','different.bin','plugin.js']}], base],
+    [{psramBytes:8*1024*1024,pluginCapabilities:'feature.v1'}, [middle,{...full,priority:50}], base],
+  ];
+  for (const [statusInfo,variants,expected] of cases) {
+    const catalog = {plugins:[{name,version,release,repository,base,files,variants}]};
+    const document = fakeDocument();
+    const device = hubDevice({catalog,statusInfo});
+    await (await loadPlugin({document,fetch:device.fetch}))({innerHTML:''},device.api);
+    const install = document.elements['ph-list'].children.find(c=>c.id==='ph-plugin-example').children[1].children[0];
+    await install.onclick();
+    assert.deepEqual(device.calls.fetchToSd.map(x=>x.url), files.map(f=>expected+f));
+    assert.deepEqual(device.calls.fetchToSd.map(x=>x.dest),files.map(f=>'/.crosspoint/plugins/example/'+f));
+  }
+});

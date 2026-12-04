@@ -249,7 +249,7 @@ publisher content.
 
 #### Future consumer selection contract
 
-Existing clients continue using top-level `base`/`files` and ignore `variants`.
+Legacy clients continue using top-level `base`/`files` and ignore `variants`. The variant-aware WebUI rechecks firmware status at the start of installation; it selects the highest eligible package before any runtime file is written. Version badges remain version-based; Reinstall reevaluates the package. Automatic variant-only update tracking is not implemented.
 A variant-aware native or browser client must:
 
 1. Check ordinary plugin compatibility first. Never bypass it with a variant.
