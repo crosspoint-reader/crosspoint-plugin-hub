@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.18 (2026-12-04)
 
 - Select validated hardware-aware package variants at WebUI install/update/reinstall time. Unknown hardware or malformed optional metadata retains the universal bundle; installation errors do not switch to another variant mid-download.
 
