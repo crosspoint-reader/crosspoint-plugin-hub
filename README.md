@@ -16,6 +16,8 @@ The plugin-specific technical documents are:
 - [`PLUGIN_HUB_CONTRACT.md`](PLUGIN_HUB_CONTRACT.md) — authoritative Plugin Hub publishing, catalog, manifest, capability, workflow, and repository contract.
 - [`PLUGIN_HUB_AGENT_GUIDE.md`](PLUGIN_HUB_AGENT_GUIDE.md) — instructions for an AI coding agent to organize a plugin repository for automatic discovery and long-term maintainability.
 
+- [Hardware-aware plugin package variants](docs/PLUGIN_PACKAGE_VARIANTS.md) — optional future-ready distribution contract, shared packer, CI example, and AI authoring checklist. Existing clients continue using the universal package.
+
 The README is intentionally only a project overview. Contract details belong in `PLUGIN_HUB_CONTRACT.md` so they are not duplicated across multiple documents.
 
 ## Getting a plugin into Plugin Hub

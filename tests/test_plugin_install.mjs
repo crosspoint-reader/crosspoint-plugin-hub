@@ -218,3 +218,22 @@ test('FAT short-name guard is scoped to protected files and root config', async 
     '/plugins/ybx/other/IMAGE~1.PNG'
   ]);
 });
+
+test('legacy installer always uses universal base/files even when alternatives are advertised', async () => {
+  const host = scenario({configStatus: 200});
+  const fallback = plugin(['manifest.json', 'config.json', 'app.bin', 'plugin.js']);
+  await host.install({
+    ...fallback,
+    variants: [{
+      id: 'full', priority: 100, min_psram_mb: 2,
+      base: 'https://example.test/full/',
+      files: fallback.files,
+    }],
+  });
+  assert.deepEqual(host.downloaded.map(x => x.url), [
+    fallback.base + 'manifest.json',
+    fallback.base + 'app.bin',
+    fallback.base + 'plugin.js',
+  ]);
+  assert.ok(host.downloaded.every(x => x.path.startsWith('/plugins/ybx/')));
+});

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add optional hardware-aware package variants to the Plugin Hub publishing contract, preserving the existing universal catalog payload and plugin identity.
+- Validate variant metadata and all release ZIPs against tagged payloads; retain a verified universal fallback when optional alternatives are invalid.
+- Provide a shared author-side packer, AI packaging guidance and regression coverage. Existing native and browser installers remain unchanged.
+
 ## 0.1.17 (2026-11-19)
 
 - Make plugin titles in the browser Plugin Hub open their GitHub repositories in a new tab, reusing existing catalog metadata while preserving their styling and existing controls.
