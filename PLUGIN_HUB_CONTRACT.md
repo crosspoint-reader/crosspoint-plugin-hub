@@ -169,6 +169,114 @@ Firmware-aware request templates may use:
 
 Prefer these generic API/capability values over build-name checks.
 
+### Optional hardware-aware package variants
+
+This optional publishing extension prepares distribution for future application
+runtimes, including Dessen, which is still under development. It does not add
+runtime selection to existing clients or require changes to ordinary plugins.
+
+The existing direct-child payload is always the universal fallback. Its
+top-level catalog `base`, `files` and `compatibility` fields retain their existing
+meaning. Alternatives are nested at
+`variants/<variant-id>/<plugin-id>.crosspoint-plugin/` in the same tagged repository.
+This contract is available through normal standalone-repository discovery, not
+the exceptional monorepo or curated-source ingestion paths.
+
+The universal manifest may declare a `variants` array containing one to four
+alternatives. The following example declares a build that needs at least 2 MiB
+of PSRAM:
+
+~~~json
+{
+  "variants": [
+    {
+      "id": "full",
+      "asset": "example-plugin-full-1.2.0.crosspoint-plugin.zip",
+      "priority": 100,
+      "min_psram_mb": 2
+    }
+  ]
+}
+~~~
+
+| Field | Rule |
+| --- | --- |
+| `id` | Required; unique lowercase identifier, 1–32 characters, starting with a letter; letters, digits and hyphens only. universal is reserved for the default payload. |
+| `asset` | Required; exact filename `<plugin-id>-<variant-id>-<version>.crosspoint-plugin.zip` in the selected stable Release. |
+| `priority` | Required; unique integer from 1 to 100 within the plugin, highest eligible priority first. |
+| `min_psram_mb` | Optional integer 1–64; minimum PSRAM in MiB. |
+| `devices` | Optional nonempty array of up to 20 unique advertised device IDs, lowercase letters, digits, underscores and hyphens, starting with a letter, maximum 32 characters each. |
+| `requires` | Optional nonempty array of up to 20 unique capability tokens, starting with a lowercase letter, with lowercase letters, digits, periods, underscores and hyphens, maximum 64 characters each. |
+
+At least one of `min_psram_mb`, `devices` or `requires` is mandatory. Unknown fields,
+duplicate IDs, ambiguous priorities and nested variant declarations are invalid.
+Variant requirements are distinct from `compatibility.recommended`, which
+remains an advisory discovery filter.
+
+Publish one universal archive named
+`<plugin-id>-universal-<version>.crosspoint-plugin.zip` and one archive per
+alternative. All archives must use the exact stable root
+`<plugin-id>.crosspoint-plugin/` and contain precisely their declared installable
+file members. Each manifest must explicitly declare the same name, plain
+MAJOR.MINOR.PATCH version, title, description, author, normalized compatibility,
+and set of installed paths. An alternative manifest omits `variants`. The
+identical-path requirement is intentional for this initial contract: legacy
+clients must be able to reinstall the fallback without leaving alternate
+runtime files behind. Other manifest fields and runtime file contents may
+differ. A `device.json` version, if present, must equal the release version.
+
+Explicit unique `files` arrays are required. Normal package size and archive
+member limits apply. The variant validator also rejects unsafe FAT paths,
+case-insensitive collisions, file/directory collisions, `token.json`, symlinks
+in ZIPs, undeclared files, and unsafe archive members. Each ZIP is checked
+byte-for-byte against the declared payload in its immutable release tag.
+The builder obtains asset URLs from the selected GitHub Release; arbitrary
+manifest-supplied download URLs are not accepted.
+
+Plugin Hub publishes only one row per plugin. It adds an optional `variants`
+array, sorted by descending priority, containing the validated requirements,
+asset filename, compressed archive `bytes` and `sha256`, and the alternative
+`base` and `files`. The normal per-file bundle installer can use the chosen
+alternative base/files in a future variant-aware client; ZIP extraction on
+the reader is not required. All variants are distribution metadata, not new
+plugin identities. Ordinary duplicate-ID quarantine remains unchanged.
+
+If any optional variant or required release ZIP is invalid or missing, omit
+the entire optional variants array and retain the independently validated
+universal payload. An invalid universal tagged payload is not published.
+GitHub API rate-limit failures are propagated rather than treated as invalid
+publisher content.
+
+#### Future consumer selection contract
+
+Existing clients continue using top-level `base`/`files` and ignore `variants`.
+A variant-aware native or browser client must:
+
+1. Check ordinary plugin compatibility first. Never bypass it with a variant.
+2. Validate optional variant metadata. Fall back to the universal build if
+   the array is absent or malformed.
+3. Evaluate every declared requirement of each variant. PSRAM must meet the
+   minimum, device model must match at least one listed ID, and all required
+   capabilities must be advertised. Unknown or missing hardware/capability
+   evidence must not satisfy a corresponding restriction.
+4. Select the highest-priority eligible variant; otherwise use the universal
+   fallback. Re-evaluate at install, update and reinstall time.
+5. Use the selected package's entire `base`/`files` set as one unit, preserving
+   the plugin ID, installation directory, user configuration and persistent
+   data. Do not mix files from different variants. Do not silently fall back
+   after a partial write; preserve the previous valid installation or report
+   failure through the consumer's safe installation mechanism.
+6. Record the selected variant in installer-owned metadata when implementing
+   same-version variant switching. Variant changes alone do not create a new
+   plugin ID or catalog entry.
+
+The catalog validates publication structure and declared requirements; it
+cannot guarantee executable fit, memory fragmentation behavior, or firmware
+runtime correctness. Actual device testing is required.
+
+For concrete layouts, complete manifests, the shared packer, CI examples and
+AI instructions, see [Build and publish hardware-aware plugin variants](docs/PLUGIN_PACKAGE_VARIANTS.md).
+
 ## 3. Catalog-plugin fields used by current CrossPoint
 
 CrossPoint's generic catalog system supports a normal `browse.url` catalog and, when needed, named lists through `browse.lists_url`.
@@ -213,6 +321,9 @@ Plugin Hub publishes automatically discovered repositories from the immutable Re
 A normal standards-compliant plugin does not require a Plugin Hub pull request. The catalog refresh runs every three hours and can also be triggered manually.
 
 ## 5. Exceptional ingestion paths
+
+Normal standalone repositories publishing hardware-aware variants do not require
+these exceptions. Follow the optional variant publishing contract instead.
 
 `whitelist.json` exists for sources that cannot use the normal automatic-discovery path.
 

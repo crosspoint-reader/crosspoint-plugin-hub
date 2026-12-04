@@ -24,6 +24,15 @@ This is an **informational list, not a firmware allowlist**. Future implementati
 
 One public repo; direct-child `<id>.crosspoint-plugin/` containing `manifest.json` with matching `name`, a `MAJOR.MINOR.PATCH` `version`, safe `files` and at least one of `device.json` (on-reader) or `plugin.js` (browser). Add `crosspoint-plugin` topic. Publish a non-draft, non-prerelease GitHub Release with matching tag. See [full contract](../PLUGIN_HUB_CONTRACT.md) and [agent checklist](../PLUGIN_HUB_AGENT_GUIDE.md). **Plugins are firmware-agnostic**: use actual exposed plugin APIs/capabilities, not branded firmware dependencies.
 
+### Optional hardware-aware plugin builds
+
+Future Dessen applications may need different memory profiles. The normal plugin
+payload remains the universal fallback; optional alternatives share its plugin
+identity and release. See the [hardware-aware package guide](PLUGIN_PACKAGE_VARIANTS.md)
+for exact manifest fields, nested layouts, release assets, validation, CI examples,
+and AI instructions. Existing single-package and dual-mode plugins remain unchanged.
+Variant publication does not imply firmware-side selection support.
+
 ## 2. Theme
 
 One public repo; direct-child `<collection-id>.crosspoint-theme/` containing a manifest with `kind: "theme-pack"`, `name`, `title`, `description`, `author`, `version`, `license`, `themes` and a complete `files` allowlist. Include the payload `README.md` and packaged `DETAILS.md`, both declared in `files`, and each `themes/<id>/theme.json` plus resources. **No `device.json`, `plugin.js`, or executable scripts**. Theme title in the selector comes from `themes[].title`; choose short device-friendly titles. The payload README is plain, printable ASCII (no emoji, Markdown heading markers), **maximum 2 KiB**. A rich Markdown repository-root README is fine.
@@ -75,7 +84,10 @@ Before publishing a tag, verify:
 6. Wallpaper **and theme** variants have matching collection metadata and
    distinct verified resolutions. Plugin Hub chooses **one** matching ZIP,
    never a hard-coded model name; theme install identity remains stable.
-7. Run author-side tests, the Plugin Hub catalog fixture suite, firmware
+7. Hardware-aware plugin variants must share their identity, version and exact
+   installed paths, and pass the shared author-side packer. Verify the universal
+   fallback works with existing clients and each alternate build on appropriate hardware.
+8. Run author-side tests, the Plugin Hub catalog fixture suite, firmware
    inspection, and actual X3/X4Pro touch/button tests before publishing.
    Keep old release tags immutable; changing the format requires a **new
    version and tag**.
@@ -85,13 +97,13 @@ Before publishing a tag, verify:
 1. Make the GitHub repo public and set its appropriate topic: `crosspoint-plugin`, `crosspoint-theme`, or `crosspoint-wallpaper`.
 2. Follow the matching payload layout, exact manifest/schema and ZIP naming rules above; keep development files **outside** the installable archive.
 3. Validate with the repo's own tests/packer. Check that releases match `MAJOR.MINOR.PATCH` and include immutable, install-only ZIP assets. Keep authorship/redistribution rights clear.
-4. Publish a **non-draft, non-prerelease** Release at a tag matching the manifest version (for themes and wallpaper assets use `vMAJOR.MINOR.PATCH`). For theme and wallpaper variants, attach each independently validated resolution-specific ZIP to that **same Release**, not separate tags.
+4. Publish a **non-draft, non-prerelease** Release at a tag matching the manifest version (for themes and wallpaper assets use `vMAJOR.MINOR.PATCH`). For theme and wallpaper variants, attach each independently validated resolution-specific ZIP to that **same Release**, not separate tags. Hardware-aware plugin variants likewise require all validated package ZIPs on one Release; see the variant guide.
 5. The Plugin Hub catalog GitHub Action runs every **three hours** or when manually dispatched. It discovers eligible repos by topics (plugin name fallback also supported), checks release assets, identity, duplicate IDs, sizes, files, manifests, and wallpaper image dimensions, and publishes valid items. Invalid/conflicting entries may be omitted or quarantined in `duplicate-extension-ids.json`; a catalog entry isn't a security endorsement. Existing firmware that lacks capabilities must not show theme/wallpaper install controls.
 6. Find results in `community-themes.json`, `community-wallpapers.json`, and `catalog-lists-capabilities.json`. Existing plugins remain in their legacy `catalog-lists.json` / Community catalog. Ordinary compliant repos do not require a Plugin Hub PR or allowlist exemption.
 
 ## Copy/paste instructions for an AI coding agent
 
-> Read this entire guide and the linked contract for my requested package kind (plugin, theme, or wallpaper). Audit my existing repository first. Create a self-contained direct-child installable folder and preserve stable IDs, authored assets, existing credits and unrelated files. Generate valid author-side manifests and device-friendly README text; never add runtime text cleaners, plugins or scripts to theme/wallpaper packs. Declare only real firmware capabilities and show me stock-vs-compatible firmware support honestly. Set the correct topic and immutable-release packaging, with validation and GitHub Actions. Run unit tests and validators, inspect ZIP members and manifest versions, and report what is ready for publication. Do not commit, push, tag, or release until I explicitly authorize those actions.
+> Read this entire guide and the linked contract for my requested package kind (plugin, theme, or wallpaper). Audit my existing repository first. Create a self-contained direct-child installable folder and preserve stable IDs, authored assets, existing credits and unrelated files. Generate valid author-side manifests and device-friendly README text; never add runtime text cleaners, plugins or scripts to theme/wallpaper packs. Declare only real firmware capabilities and show me stock-vs-compatible firmware support honestly. If the plugin needs optional hardware-specific builds, follow the linked variant guide, preserve the universal payload, and validate every package against the same release tag. Set the correct topic and immutable-release packaging, with validation and GitHub Actions. Run unit tests and validators, inspect ZIP members and manifest versions, and report what is ready for publication. Do not commit, push, tag, or release until I explicitly authorize those actions.
 
 Package names and version tags are **publishing contracts**, not firmware support guarantees.
 

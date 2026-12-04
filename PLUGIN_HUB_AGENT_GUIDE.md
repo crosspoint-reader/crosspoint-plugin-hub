@@ -123,6 +123,32 @@ catalog.compatibility
 catalog.item_details
 ```
 
+## Optional hardware-aware application packages
+
+For future applications with different hardware requirements, read the
+[hardware-aware variant packaging guide](docs/PLUGIN_PACKAGE_VARIANTS.md) and
+the authoritative [variant contract](PLUGIN_HUB_CONTRACT.md#optional-hardware-aware-package-variants).
+
+When asked to support variants:
+
+1. Keep the existing direct-child payload as a complete universal fallback.
+2. Generate alternate complete payloads in the nested variants directory,
+   using a shared source tree, the same ID/version, and identical installed paths.
+3. Declare only tested hardware requirements in the universal manifest.
+   Do not require unreleased runtime capabilities for the universal fallback.
+4. For dual-mode plugins, preserve independent browser and on-reader behavior.
+   Keep user data and credentials out of every release archive.
+5. Test all build profiles against the relevant firmware and hardware.
+   Use the shared author-side packer to validate exact tagged files and ZIPs.
+6. Attach every archive to the same immutable stable Release. Verify existing
+   installers still receive the universal payload; do not claim that a client
+   selects variants until that client implements selection.
+
+Do not add variant packaging to ordinary single-build plugins unnecessarily.
+Do not create a second plugin ID, duplicate catalog listing, or use an
+exceptional-source whitelist to publish alternatives. Keep development files
+outside all installable payloads.
+
 ## Catalog plugins
 
 For plugins that use the generic catalog UI:
