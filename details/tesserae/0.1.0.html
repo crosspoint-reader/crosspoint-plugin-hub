@@ -1,0 +1,25 @@
+<h1>Tesserae Dashboard</h1>
+<p>Shows a Tesserae dashboard as the reader's sleep screen. Each time the reader goes to sleep it joins Wi-Fi, downloads the current dashboard and draws it.</p>
+<p>Tesserae is a self-hosted server that composes dashboards for e-paper screens: weather, calendars, to-do lists, home status and more. You need a Tesserae server, version 0.498.0 or later, that the reader can reach on your network.</p>
+<h2>Setup</h2>
+<ul>
+<li>Turn plugins on: Settings, Connectivity, Plugins, Enabled.</li>
+<li>Open the reader's web page (File Transfer), go to Plugins and find Tesserae Dashboard.</li>
+<li>Enter your Tesserae server address and press Pair.</li>
+<li>In Tesserae, open Settings, Devices and press Register on the new reader. The web page finishes pairing by itself. A 6-digit code from Tesserae works too.</li>
+<li>Set the sleep screen to Custom: Settings, Display, Sleep Screen.</li>
+</ul>
+<h2>Using it</h2>
+<ul>
+<li>Sleep the reader to see the latest dashboard.</li>
+<li>Home, Plugins, Tesserae Dashboard lists your dashboards. Pick one and it appears the next time the reader sleeps.</li>
+<li>If Wi-Fi or the server cannot be reached, the last dashboard stays on screen.</li>
+</ul>
+<h2>Limits</h2>
+<ul>
+<li>The reader fetches only when it goes to sleep. It does not wake on a timer.</li>
+<li>The sleep-time Wi-Fi join needs at least 20% battery and the last network you connected to, and gives up after 10 seconds.</li>
+<li>Battery level is not reported to Tesserae.</li>
+</ul>
+<h2>Privacy</h2>
+<p>The plugin talks only to the Tesserae server you enter. The server address and pairing token are stored in the plugin folder on the SD card.</p>
