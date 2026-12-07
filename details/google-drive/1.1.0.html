@@ -1,0 +1,30 @@
+<p>Browse your Google Drive folders and download books (EPUB, PDF, TXT, MOBI, CBZ) directly to /books/GoogleDrive/ using QR code login (OAuth 2.0 Device Code).</p>
+<p>HƯỚNG DẪN SETUP NHANH (TIẾNG VIỆT - LÀM 1 LẦN)</p>
+<p>1. Tạo OAuth Client trên Google Cloud (Miễn phí):</p>
+<ul>
+<li>Truy cập: https://console.cloud.google.com/</li>
+<li>Tạo New Project (ví dụ: CrossPoint Reader) và chọn Project đó.</li>
+<li>Vào APIs &amp; Services -&gt; Library -&gt; tìm Google Drive API -&gt; nhấn Enable.</li>
+<li>Vào Google Auth Platform / OAuth consent screen:</li>
+</ul>
+<p><em> Chọn External (giữ nguyên chế độ Testing, không cần Publish). </em> Mục Audience / Test users (QUAN TRỌNG): nhấn + Add users và thêm đúng địa chỉ Gmail của bạn (nếu thiếu sẽ bị lỗi 403 access_denied). * Mục Data Access / Scopes: thêm quyền https://www.googleapis.com/auth/drive.readonly.</p>
+<ul>
+<li>Vào Clients / Credentials -&gt; Create Credentials -&gt; OAuth client ID:</li>
+</ul>
+<p><em> Application type: BẮT BUỘC chọn "TVs and Limited Input devices". </em> Đặt tên -&gt; Create -&gt; copy Client ID và Client Secret.</p>
+<p>2. Nhập Client ID &amp; Secret lên máy đọc sách:</p>
+<ul>
+<li>Cách dễ nhất (qua Web UI, không cần tháo thẻ nhớ): Bật File Transfer trên máy -&gt; mở http://crosspoint.local/settings#services (hoặc /plugins) -&gt; tại thẻ Google Drive điền Client ID &amp; Client Secret rồi bấm Lưu cấu hình.</li>
+<li>Hoặc sửa trực tiếp file /.crosspoint/plugins/google-drive/config.json (hoặc /plugins/google-drive/config.json):</li>
+</ul>
+<p>{ "client_id": "YOUR_CLIENT_ID.apps.googleusercontent.com", "client_secret": "YOUR_CLIENT_SECRET" } Không cần tạo token.json thủ công.</p>
+<p>3. Đăng nhập bằng mã QR trên máy đọc sách:</p>
+<ul>
+<li>Bật Wi-Fi -&gt; vào Plugins -&gt; chọn Google Drive -&gt; nhấn Sign in / Đăng nhập.</li>
+<li>Dùng điện thoại quét mã QR (hoặc mở google.com/device), nhập mã hiện trên màn hình.</li>
+<li>Đăng nhập đúng Gmail đã thêm vào Test users -&gt; nhấn Continue nếu thấy cảnh báo app chưa xác minh -&gt; nhấn Allow.</li>
+<li>Máy tự lưu token.json và tải danh sách sách. Các lần sau không cần quét QR lại!</li>
+</ul>
+<p>---</p>
+<p>QUICK SETUP (ENGLISH)</p>
+<p>1. At https://console.cloud.google.com/ create a project and enable Google Drive API. 2. In OAuth consent screen: choose External, keep Testing mode, add your Gmail under Test users (required), and add scope https://www.googleapis.com/auth/drive.readonly. 3. In Credentials -&gt; Create Credentials -&gt; OAuth client ID: choose "TVs and Limited Input devices", then copy Client ID and Client Secret. 4. Put them in /.crosspoint/plugins/google-drive/config.json (or /plugins/google-drive/config.json) on the SD card. 5. Turn on Wi-Fi, open Plugins -&gt; Google Drive, tap Sign in, and scan the QR code with your phone.</p>

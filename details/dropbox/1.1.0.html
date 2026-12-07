@@ -1,0 +1,46 @@
+<p>Browse your Dropbox folders and download books (EPUB, PDF, TXT, MOBI, CBZ) directly to /books/Dropbox/ on your SD card, with automatic token refresh.</p>
+<p>HƯỚNG DẪN SETUP NHANH (TIẾNG VIỆT)</p>
+<p>1. Tạo App trên Dropbox (làm 1 lần):</p>
+<ul>
+<li>Truy cập: https://www.dropbox.com/developers/apps</li>
+<li>Nhấn Create app -&gt; chọn Scoped access -&gt; chọn Full Dropbox (hoặc App folder nếu chỉ dùng 1 thư mục riêng) -&gt; đặt tên app -&gt; Create app.</li>
+<li>Vào tab Permissions -&gt; tích chọn:</li>
+</ul>
+<p><em> files.metadata.read </em> files.content.read Sau đó nhấn nút Submit ở cuối trang (bắt buộc làm trước khi lấy token).</p>
+<ul>
+<li>Vào tab Settings để lấy App key (client_id) và nhấn Show để lấy App secret (client_secret).</li>
+</ul>
+<p>2. Thiết lập nhanh trên Web UI (Khuyên dùng - không cần tháo thẻ nhớ):</p>
+<ul>
+<li>Bật File Transfer trên máy đọc sách, mở trình duyệt vào:</li>
+</ul>
+<p>http://crosspoint.local/settings#services (hoặc /plugins)</p>
+<ul>
+<li>Tại thẻ Dropbox: điền App key &amp; App secret -&gt; nhấn "1. Mở trang cấp quyền Dropbox" -&gt; copy mã xác thực dán vào rồi nhấn "2. Đổi mã &amp; Lưu cấu hình". Web UI sẽ tự đổi sang refresh_token dùng lâu dài và lưu config.json + token.json lên thẻ SD!</li>
+</ul>
+<p>(Hoặc làm thủ công nếu không dùng Web UI):</p>
+<ul>
+<li>Mở link sau trên trình duyệt (thay YOUR_APP_KEY bằng App key của bạn):</li>
+</ul>
+<p>https://www.dropbox.com/oauth2/authorize?client_id=YOUR_APP_KEY&amp;response_type=code&amp;token_access_type=offline</p>
+<ul>
+<li>Nhấn Continue -&gt; Allow, copy mã code hiển thị trên màn hình.</li>
+<li>Chạy lệnh đổi code lấy refresh_token trên máy tính:</li>
+</ul>
+<p><em> Windows (PowerShell): Invoke-RestMethod -Method Post -Uri "https://api.dropboxapi.com/oauth2/token" -Body @{ code="YOUR_AUTH_CODE"; grant_type="authorization_code"; client_id="YOUR_APP_KEY"; client_secret="YOUR_APP_SECRET" } | ConvertTo-Json </em> macOS / Linux (Terminal): curl -X POST https://api.dropboxapi.com/oauth2/token -d code=YOUR_AUTH_CODE -d grant_type=authorization_code -d client_id=YOUR_APP_KEY -d client_secret=YOUR_APP_SECRET</p>
+<ul>
+<li>Copy "refresh_token" (và "access_token") trong kết quả trả về.</li>
+</ul>
+<p>(Nếu chỉ muốn test nhanh trong 4 giờ: vào tab Settings -&gt; OAuth 2 -&gt; nhấn Generate access token).</p>
+<p>3. Chép cấu hình vào thư mục plugin (/.crosspoint/plugins/dropbox/ hoặc /plugins/dropbox/):</p>
+<ul>
+<li>File config.json:</li>
+</ul>
+<p>{ "client_id": "YOUR_APP_KEY", "client_secret": "YOUR_APP_SECRET" }</p>
+<ul>
+<li>File token.json:</li>
+</ul>
+<p>{ "access_token": "YOUR_ACCESS_TOKEN", "refresh_token": "YOUR_REFRESH_TOKEN" } Mẹo: Có thể bật File Transfer trên máy đọc sách rồi mở http://crosspoint.local/files?path=/.crosspoint/plugins/dropbox (hoặc thay bằng IP của máy) trên trình duyệt để upload 2 file này qua Wi-Fi mà không cần tháo thẻ nhớ.</p>
+<p>---</p>
+<p>QUICK SETUP (ENGLISH)</p>
+<p>1. At https://www.dropbox.com/developers/apps create a Scoped access app (Full Dropbox or App folder). 2. In Permissions, enable files.metadata.read and files.content.read, then click Submit. 3. From Settings, copy App key (client_id) and App secret (client_secret). 4. Authorize offline access at: https://www.dropbox.com/oauth2/authorize?client_id=YOUR_APP_KEY&amp;response_type=code&amp;token_access_type=offline Exchange the code via POST https://api.dropboxapi.com/oauth2/token to get refresh_token. 5. Put config.json and token.json in /.crosspoint/plugins/dropbox/ (or /plugins/dropbox/) on the SD card, turn on Wi-Fi, and open Plugins -&gt; Dropbox.</p>
