@@ -1,0 +1,20 @@
+<h1>Sleep Dashboard</h1>
+<p>Weather, a month calendar and your reading progress on CrossPoint's sleep screen, drawn by a small server you run yourself.</p>
+<h2>What it shows</h2>
+<ul>
+<li>Today's date and your city</li>
+<li>Current weather, the next four hours and a three-day forecast (Open-Meteo)</li>
+<li>The current month with today marked</li>
+<li>The book you are reading, percent read, minutes today, the last seven days and your reading streak</li>
+</ul>
+<p>Portrait and landscape layouts, X4 and X3 screens, four grey levels. Languages: English, Ukrainian, Polish, German, French, Spanish, Italian, Czech, Portuguese.</p>
+<h2>Requirements</h2>
+<ul>
+<li>A server the reader can reach on your network: the Docker image runs on a Raspberry Pi or Orange Pi with 1 GB of RAM (about 40 MB used).</li>
+<li>Sleep Screen set to <strong>Custom</strong> on the reader.</li>
+</ul>
+<h2>Setup</h2>
+<p>1. Run the server (see the project README) and note its address and secret key. 2. Open the reader's web page, Plugins, Sleep Dashboard: enter the address and key, pick a city, choose blocks, Save. 3. Optional: press <strong>Read titles from EPUB files</strong> so the screen shows real titles and authors.</p>
+<h2>Privacy</h2>
+<p>The reader sends only the book's file path, percent read and reading-session lengths, and only to the server you enter. The server asks Open-Meteo for the forecast of the saved coordinates.</p>
+<p>Weather data by [Open-Meteo](https://open-meteo.com/), CC BY 4.0.</p>
