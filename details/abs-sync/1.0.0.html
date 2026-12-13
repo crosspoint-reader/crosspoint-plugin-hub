@@ -1,0 +1,38 @@
+<h1>Audiobookshelf Sync for CrossPoint Reader</h1>
+<p>Download all CrossPoint-compatible ebooks (.epub, .txt, .md, .xtc, .xtch) from your self-hosted Audiobookshelf server straight to your reader's SD card using your server URL, username, and password.</p>
+<h2>Features</h2>
+<ul>
+<li><strong>One-click bulk sync</strong> from the CrossPoint Plugins web page: signs in with</li>
+</ul>
+<p>username and password, scans all book libraries (or a selected library), skips incompatible formats like PDF/AZW3/MOBI, and streams every compatible ebook directly to the SD card in resumable chunks.</p>
+<ul>
+<li><strong>Incremental sync</strong>: tracks synced items and checks the SD card so unchanged</li>
+</ul>
+<p>books are skipped and updated or deleted books are re-downloaded.</p>
+<ul>
+<li><strong>Supplementary ebooks</strong>: optionally finds compatible companion ebooks stored</li>
+</ul>
+<p>as supplementary files alongside audiobooks.</p>
+<ul>
+<li><strong>On-device catalog</strong>: browse libraries and download individual ebooks</li>
+</ul>
+<p>directly from <strong>Home -&gt; Plugins -&gt; Audiobookshelf Sync</strong> after initial setup.</p>
+<ul>
+<li><strong>Metadata sidecars</strong>: writes &lt;book&gt;.meta.json with abs_item_id alongside</li>
+</ul>
+<p>each downloaded ebook.</p>
+<ul>
+<li><strong>Automation support</strong>: exposes a sync action on CrossPoint's plugin job</li>
+</ul>
+<p>queue (/api/plugin-jobs + /plugins-run).</p>
+<h2>Requirements</h2>
+<ul>
+<li>CrossPoint Reader firmware with <strong>Settings -&gt; Connectivity -&gt; Plugins</strong></li>
+</ul>
+<p>enabled.</p>
+<ul>
+<li>Network reachability from the reader to your Audiobookshelf server.</li>
+<li>Local Audiobookshelf account (username and password).</li>
+</ul>
+<h2>Security Notice</h2>
+<p>Credentials and auth tokens are saved on the SD card inside the plugin folder (config.json and token.json). Treat the SD card accordingly.</p>
