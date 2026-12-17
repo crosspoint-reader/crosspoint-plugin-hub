@@ -1,0 +1,25 @@
+<h1>Grimmory Shelf Sync</h1>
+<p>Keeps a folder on your reader identical to one shelf of your [Grimmory](https://github.com/grimmory-tools/grimmory) library.</p>
+<p>&gt; <strong>Vibe coded, use with care.</strong> This plugin was written with an AI assistant &gt; and has only been tested on the BOOX Picco (CrossPoint 2.1.0). It <strong>deletes &gt; files</strong>. Back up your SD card before the first sync.</p>
+<h2>What it does</h2>
+<ul>
+<li>Downloads every book on the shelf (default: crosspoint) that has an EPUB.</li>
+<li>Deletes from the reader the books it downloaded earlier that are no longer on the shelf.</li>
+<li>Never deletes files it did not download itself.</li>
+<li>Stops before deleting anything if Grimmory can't be read completely.</li>
+<li>Shows one progress bar for the whole sync, with the current book, its percentage and its size.</li>
+</ul>
+<h2>How to use it</h2>
+<p>The sync runs from the reader's web page, not on the reader's screen:</p>
+<p>1. On the reader, open <strong>File Transfer</strong> and join Wi-Fi. 2. In a browser, open the address the reader shows, then <strong>Plugins</strong>. 3. In the <strong>Grimmory Shelf Sync</strong> card, enter your Grimmory server, username and password, then <strong>Sign in</strong>. 4. Press <strong>Sync now</strong> and keep the page open until it says <em>Done</em>.</p>
+<p>Books go to /books/grimmory unless you choose another folder.</p>
+<h2>Requirements</h2>
+<ul>
+<li>A Grimmory account with the download permission (or an admin account).</li>
+</ul>
+<p>Accounts that sign in only through single sign-on can't use it.</p>
+<ul>
+<li>The Grimmory server must be reachable from the reader itself.</li>
+</ul>
+<h2>Privacy</h2>
+<p>Your password is not stored. The plugin keeps Grimmory sign-in tokens in config.json in its folder on the SD card. You stay signed in as long as you sync at least once every 30 days. Anyone who can read the card can read the tokens.</p>
