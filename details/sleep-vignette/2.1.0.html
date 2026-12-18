@@ -1,0 +1,20 @@
+<h1>Sleep Vignette</h1>
+<p>Adds a vignette effect (darkened or lightened edges) to your sleep screen wallpapers. Works with the <strong>Custom</strong> sleep screen.</p>
+<h2>Settings</h2>
+<p>All settings are in the web interface, <strong>Plugins</strong> tab, with a live preview:</p>
+<ul>
+<li><strong>Enable</strong></li>
+<li><strong>Edge tint</strong>: white, light grey, mid grey, dark grey or black</li>
+<li><strong>Edge size</strong>: where the vignette starts, from 5 to 75 %</li>
+<li><strong>Fade length</strong>: 0 % gives a sharp edge, 100 % fades right up to the screen edge, up to 200 % for an even softer fade</li>
+<li><strong>Edge shape</strong>: oval (default), round, rectangular or square</li>
+<li><strong>Include /sleep.bmp</strong>: untick it if another plugin (weather…) rewrites /sleep.bmp each time the reader sleeps</li>
+</ul>
+<h2>How it works</h2>
+<p>CrossPoint never runs plugin code on the reader, so the vignette is applied to the wallpaper files themselves, from the browser, during File Transfer. It processes /sleep.bmp and the BMP images in /.sleep and /sleep, sized for the X3 (528 x 792) and X4 (480 x 800) screens.</p>
+<p>Originals are kept in the plugin folder and are put back when the vignette is disabled. Changing a setting starts again from the originals, so effects never stack up.</p>
+<p>Install the optional <strong>Sleep Vignette (auto)</strong> companion to process new wallpapers automatically when the File Manager is opened and after each upload.</p>
+<h2>Credits</h2>
+<p>By macfizz. Developed with the help of an AI assistant (Claude, by Anthropic). MIT License.</p>
+<h1>Vignettage veille</h1>
+<p>Ajoute un effet de vignettage aux fonds d'écran de veille (mode <strong>Personnalisé</strong>). Réglages dans l'onglet <strong>Plugins</strong> : activation, teinte, taille du bord, taille du dégradé, forme, et prise en compte de /sleep.bmp. L'interface est en français si le navigateur l'est. Les originaux sont conservés et remis en place à la désactivation.</p>
